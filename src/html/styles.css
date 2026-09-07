@@ -53,11 +53,35 @@ p + p {
 }
 
 math {
-  margin: 0.5em 0;
+  margin: 0.5rem 0;
   font-family: var(--mathfont);
 }
 
-ol { list-style-type: decimal; }
+.tg-equation-block {
+  display: grid;
+  position: relative;
+  justify-items: center;
+  margin: 1rem 0;
+}
+
+.tg-equation {
+  display: grid;
+  justify-self: center;
+}
+
+.tg-equation-label {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+ol {
+  list-style-type: decimal;
+  margin-block: 1rem;
+}
+
 ol ol { list-style-type: lower-alpha; }
 ol ol ol { list-style-type: lower-roman; }
 ol ol ol ol { list-style-type: upper-alpha; }
@@ -193,6 +217,11 @@ ol ol ol ol ol { list-style-type: decimal; }
   margin-top: 0.8em;
 }
 
+.content ul {
+  margin-top: 0.8em;
+  margin-bottom: 0.8em;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -211,6 +240,45 @@ figure {
   margin-block: 2rem;
 }
 
+.tg-grid {
+  display: grid;
+  grid-template-columns: var(--tg-grid-columns);
+  column-gap: var(--tg-grid-column-gutter);
+  row-gap: var(--tg-grid-row-gutter);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.tg-grid-cell {
+  grid-column: span var(--tg-grid-column-span, 1);
+  grid-row: span var(--tg-grid-row-span, 1);
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.tg-subfigure-grid {
+  display: grid;
+  grid-template-columns: var(--tg-subfigure-columns);
+  gap: var(--tg-subfigure-gutter);
+  width: 100%;
+}
+
+.tg-subfigure-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.tg-subfigure-item > figure {
+  width: 100%;
+  margin-block: 0;
+}
+
+.tg-subfigure-item figcaption {
+  margin-top: 1em;
+}
+
 /* Anchor captions for tables to the top. */
 figure:has(table) {
   flex-direction: column-reverse;
@@ -227,12 +295,9 @@ figure thead tr {
   border-top: 2px solid currentColor;
 }
 
-.tg-table-no-top-rule thead tr {
-  border-top: none;
-}
-
-.tg-table-no-top-rule {
-  width: 100%;
+/* If there's a rotated cell in the header, align everything at the bottom. */
+figure thead tr:has(.tg-rotated-cell) > th {
+  vertical-align: bottom;
 }
 
 figure tbody tr:nth-child(odd) {
@@ -249,6 +314,58 @@ figure tbody tr:last-child {
 
 figure td, figure th {
   padding: 0.4em 0.6em;
+  text-align: left;
+}
+
+.tg-table-no-top-rule thead tr {
+  border-top: none;
+}
+
+.tg-table-no-top-rule {
+  width: 100%;
+}
+
+.tg-wide-table {
+  width: 100%;
+}
+
+.tg-wide-table table {
+  min-width: 140ch;
+}
+
+.tg-rotated-cell {
+  display: flex;
+  height: var(--tg-rotated-cell-height);
+  min-inline-size: var(--tg-rotated-cell-min-width, 0);
+  align-items: flex-end;
+  padding-bottom: var(--tg-rotated-cell-inset);
+  contain: inline-size;
+}
+
+.tg-rotated-cell-label {
+  display: inline-block;
+  flex: none;
+  inline-size: max-content;
+  transform: translateX(var(--tg-rotated-cell-shift, 0)) rotate(var(--tg-rotated-cell-angle));
+  transform-origin: bottom left;
+  white-space: nowrap;
+}
+
+.tg-striped-grid {
+  width: 100%;
+  margin: var(--tg-striped-grid-margin, 2em);
+}
+
+.tg-striped-grid tbody tr:nth-child(odd) {
+  background-color: #fff;
+}
+
+.tg-striped-grid tbody tr:nth-child(even) {
+  background-color: #f0f0f0;
+}
+
+.tg-striped-grid td {
+  padding: var(--tg-striped-grid-inset, 0.65em);
   text-align: left;
 }
 
@@ -328,7 +445,6 @@ figure td, figure th {
 .tg-cpp-note {
   flex-shrink: 0;
   font-style: italic;
-  opacity: 0.8;
 }
 
 .tg-describe {
@@ -348,7 +464,10 @@ figure td, figure th {
 
 .tg-describe-note {
   font-style: italic;
-  opacity: 0.8;
+}
+
+.tg-describe-note code {
+  font-style: normal;
 }
 
 .tg-describe-body {
@@ -362,7 +481,7 @@ figure td, figure th {
 
 .tg-grouped-outline ul {
   list-style: none;
-  margin-top: 0;
+  padding-inline-start: var(--tg-grouped-outline-inset, 0);
 }
 
 .tg-grouped-outline li {
@@ -485,7 +604,8 @@ figure td, figure th {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin: 0.5em 0;
+  padding-top: var(--tg-centered-above, 0);
+  padding-bottom: var(--tg-centered-below, 0);
 }
 
 /* Mobile toggle button (hidden on desktop) */
@@ -543,5 +663,9 @@ figure td, figure th {
 
   .content {
     margin-top: 3rem;
+  }
+
+  .tg-subfigure-grid {
+    grid-template-columns: 1fr;
   }
 }

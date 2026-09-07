@@ -2,6 +2,13 @@
 #import "metadata.typ": get-metadata, update-metadata
 #import "raw-links.typ" as _raw-links
 #import "requirements.typ" as _requirements
+#import "subfigure.typ" as _subfigure
+
+/* Lookup table for custom reference formatters. */
+#let _reference-formatters = (:
+  .._requirements.reference-formatters,
+  .._subfigure.reference-formatters,
+)
 
 /* A state that holds the page number where the `backmatter` starts at.
    We use this to exclude backmatter pages from the total page count. */
@@ -150,6 +157,57 @@
   outline()
 }
 
+#let _grid-columns-to-css(columns) = {
+  if type(columns) == int {
+    "repeat(" + str(columns) + ", auto)"
+  } else if type(columns) == array {
+    if columns.len() == 0 {
+      "auto"
+    } else {
+      columns.map(repr).join(" ")
+    }
+  } else {
+    repr(columns)
+  }
+}
+
+#let _grid-gutter-to-css(gutter) = {
+  /* We only support same-sized gutters in the grid. */
+  if type(gutter) == array and gutter.len() > 0 {
+    "calc(" + repr(gutter.first()) + ")"
+  } else {
+    repr(gutter)
+  }
+}
+
+/* Render the simple, row-major subset of a grid. */
+#let _grid-html(it) = {
+  let style = (
+    "--tg-grid-columns: " + _grid-columns-to-css(it.columns) + ";" +
+    "--tg-grid-column-gutter: " + _grid-gutter-to-css(it.column-gutter) + ";" +
+    "--tg-grid-row-gutter: " + _grid-gutter-to-css(it.row-gutter) + ";"
+  )
+
+  html.div(class: "tg-grid", style: style)[
+    #for child in it.children {
+      if child.func() == grid.cell {
+        /* If a grid cell is manually constructed we support the rowspan and
+           colspan configuration. */
+        html.div(
+          class: "tg-grid-cell",
+          style: (
+            "--tg-grid-column-span: " + str(child.at("colspan", default: 1)) + ";" +
+            "--tg-grid-row-span: " + str(child.at("rowspan", default: 1)) + ";"
+          ),
+        )[#child.body]
+      } else {
+        /* Implicit cells, i.e. [A], [B] etc. */
+        html.div(class: "tg-grid-cell")[#child]
+      }
+    }
+  ]
+}
+
 #let _document-html(
   metadata,
   logotype,
@@ -166,6 +224,20 @@
   /* FIXME: Unsupported functions that generate warnings if used. */
   show v: it => { none }
   show pagebreak: it => { none }
+
+  /* Dispatch general grid layouts to a handler that support simple cases.
+     TODO: This may not be needed once Typst offers built-in support. */
+  show grid: _grid-html
+
+  /* Workaround to restore right-adjusted labels for block equations. */
+  show math.equation.where(block: true): it => {
+    html.div(class: "tg-equation-block")[
+      #html.div(class: "tg-equation")[#it]
+      #if it.numbering != none {
+        html.span(class: "tg-equation-label")[#counter(math.equation).display()]
+      }
+    ]
+  }
 
   /* Customize outline entires so that we can control alignment. */
   show outline.entry: it => {
@@ -458,8 +530,26 @@
     it
   }
 
-  /* Hook to pass references through the requirements library. */
-  show ref: it => { _requirements.format-reference(it) }
+  /* Show rule to hook into the reference framework for custom typesetting of
+     references. This mechanism is based on a dict where custom formatters are
+     registered to trigger on a specific "kind" of element. */
+  show ref: it => {
+    let kind = if it.element != none and it.element.has("kind") {
+      it.element.kind
+    } else {
+      none
+    }
+
+    let formatter = if type(kind) == str {
+      _reference-formatters.at(kind, default: none)
+    }
+
+    if formatter != none {
+      formatter(it)
+    } else {
+      it
+    }
+  }
 
   /* Update the global palette and generate a matching one for admonition boxes. */
   set raw(theme: "raw.tmTheme")
