@@ -344,7 +344,27 @@
   show raw: set text(font: monofont, size: fontsize)
   set super(typographic: false, baseline: -0.6em)
   show math.equation: it => {
+    /* Inside equations we have to get a bit more clever to control the fonts.
+       The goal is to use the mathfont (which is supposed to have proper math
+       support) for symbols but _not_ for longer strings of text. Inside the
+       math environment, such text ends up as a math.text object, allowing us to
+       style it appropriately. However, the same goes for raw text, which we
+       want to style in yet another way. To be able to separate the two types of
+       math.text objects, we set the text.lang property to "zxx" (ISO code for
+       "no linguistic content") for raw text inside equations. We don't lose out
+       on anything by overriding the language because typesetting code blocks
+       with full syntax highlighting _within_ equations is really not a use case
+       we're likely to encounter. */
     set text(font: if mathfont == none { text.font } else { mathfont })
+    show raw: set text(font: monofont, size: fontsize, lang: "zxx")
+    show math.text: math-text => context {
+      if text.lang == "zxx" {
+        math-text
+      } else {
+        set text(font: font)
+        math-text
+      }
+    }
     it
   }
 

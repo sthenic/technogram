@@ -244,7 +244,7 @@
         if c.func() == link {
           link(c.dest, mtext(c.body))
         } else {
-          c
+          mtext(c)
         }
       }
     }
