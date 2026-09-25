@@ -23,6 +23,34 @@
   }
 }
 
+/* Convert one Typst alignment value to CSS's inline and block alignment. */
+#let _alignment-to-css(align) = {
+  if align == auto {
+    (inline: "center", block: "start")
+  } else {
+    if type(align) != type(left) {
+      panic("Subfigure alignment must be a single alignment.")
+    }
+
+    let value = repr(align)
+    let inline = if value.contains("right") or value.contains("end") {
+      "end"
+    } else if value.contains("center") {
+      "center"
+    } else {
+      "start"
+    }
+    let block = if value.contains("bottom") {
+      "end"
+    } else if value.contains("horizon") {
+      "center"
+    } else {
+      "start"
+    }
+    (inline: inline, block: block)
+  }
+}
+
 /* Normalize the list of items in which figure objects can optionally be
    followed by a label which should attach to it. When we find such a pair, we
    join them in a content value so that the label attaches properly. */
@@ -47,11 +75,15 @@
 #let _subfigure-html(
   gutter,
   columns,
+  align,
   ..items,
 ) = {
+  let css-align = _alignment-to-css(align)
   let style = (
     "--tg-subfigure-columns:" + _grid-columns-to-css(columns) + ";" +
-    "--tg-subfigure-gutter:" + repr(gutter) + ";"
+    "--tg-subfigure-gutter:" + repr(gutter) + ";" +
+    "--tg-subfigure-align-inline:" + css-align.inline + ";" +
+    "--tg-subfigure-align-block:" + css-align.block + ";"
   )
   _subfigure-rules[
     /* We have to adjust the caption rule manually to get the numbering alone
@@ -70,6 +102,7 @@
 #let _subfigure-pdf(
   gutter,
   columns,
+  align,
   ..items,
 ) = {
   _subfigure-rules[
@@ -77,6 +110,7 @@
     #grid(
       columns: columns,
       gutter: gutter,
+      align: align,
       .._normalize-items(..items),
     )
   ]
@@ -110,6 +144,7 @@
   caption: none,
   gutter: 1em,
   columns: 1fr,
+  align: auto,
   ..items,
 ) = {
   /* The outer object is a regular figure to allow the caller to attach a label
@@ -118,9 +153,9 @@
     kind: image,
     caption: caption,
     context if target() == "html" {
-      _subfigure-html(gutter, columns, ..items)
+      _subfigure-html(gutter, columns, align, ..items)
     } else {
-      _subfigure-pdf(gutter, columns, ..items)
+      _subfigure-pdf(gutter, columns, align, ..items)
     }
   )
 }

@@ -291,16 +291,19 @@ figure {
 .tg-subfigure-item {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: var(--tg-subfigure-align-inline);
+  align-self: var(--tg-subfigure-align-block);
   min-width: 0;
 }
 
 .tg-subfigure-item > figure {
   width: 100%;
+  align-items: var(--tg-subfigure-align-inline);
   margin-block: 0;
 }
 
 .tg-subfigure-item figcaption {
+  align-self: center;
   margin-top: 1em;
 }
 
