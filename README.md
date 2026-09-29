@@ -1,4 +1,4 @@
-[![TYPST](https://img.shields.io/badge/Typst-0.13.0-orange.svg?style=flat-square)](https://typst.app)
+[![TYPST](https://img.shields.io/badge/Typst-0.15.0-orange.svg?style=flat-square)](https://typst.app)
 [![LICENSE](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 
 # Technogram
@@ -6,7 +6,7 @@
 Technogram is a collection of [Typst](https://typst.app) packages and document
 classes that together form a typesetting framework for technical documentation.
 
-This project was originally written i LuaLaTeX and is a work in progress.
+This project was originally written in LuaLaTeX and is a work in progress.
 
 ## Installation
 
