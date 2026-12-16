@@ -654,6 +654,11 @@ figure td, figure th {
   padding-bottom: var(--tg-centered-below, 0);
 }
 
+.tg-centered > p {
+  text-align: center;
+  text-indent: 0;
+}
+
 /* Mobile toggle button (hidden on desktop) */
 .sidebar-toggle {
   display: none;
