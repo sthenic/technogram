@@ -212,6 +212,7 @@
   metadata,
   logotype,
   footer,
+  canonical-url,
   font,
   monofont,
   mathfont,
@@ -260,6 +261,7 @@
   html.html(lang: "en")[
     #html.head[
       #html.title[#metadata.document-name]
+      #if canonical-url != none { html.link( rel: "canonical", href: canonical-url ) }
       #html.style(read("html/styles.css"))
       #html.link(
         rel: "stylesheet",
@@ -510,6 +512,7 @@
   mathfont: none,
   fontsize: 10pt,
   palette-overrides: none,
+  canonical-url: none,
   body,
 ) = {
   /* Merge the default palette with any user overrides. */
@@ -583,7 +586,7 @@
   update-metadata(..metadata)
 
   context if target() == "html" {
-    _document-html(metadata, logotype, html-footer, font, monofont, mathfont,
+    _document-html(metadata, logotype, html-footer, canonical-url, font, monofont, mathfont,
                    palette-overrides, body)
   } else {
     _document-pdf(metadata, logotype, backmatter, show-title-page, show-outline, show-footer,
