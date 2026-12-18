@@ -290,7 +290,7 @@
       ]
       #html.main(class: "content")[
         #if metadata.title != none { html.h1(class: "content-title")[#metadata.title] }
-        #if metadata.subtitle != none or author != none {
+        #if metadata.subtitle != none or metadata.author != none {
           html.div(class: "content-subtitle")[
             #let format-author = if type(metadata.author) == array {
               metadata.author.join(", ", last: " and ")
