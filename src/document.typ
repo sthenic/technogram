@@ -139,11 +139,10 @@
   set outline.entry(fill: repeat[#h(3pt).#h(3pt)])
   show outline.entry.where(level: 1): set outline.entry(fill: none)
 
-  /* Set the link color to black. This rule only applies locally. */
-  show link: set text(fill: black)
-
   /* Modify the outline entry to bold the topmost outline entries. */
   show outline.entry: it => {
+    /* Set the link color to black. This rule only applies locally. */
+    show link: set text(fill: black)
     let body = if it.level == 1 {
       v(2em, weak: true)
       strong(it.indented(it.prefix(), it.inner()))
