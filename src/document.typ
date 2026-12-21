@@ -331,7 +331,7 @@
   set page(
     paper: "a4",
     margin: _margins,
-    header: _header(metadata, logotype),
+    header: _header(metadata, logotype.default),
     footer: if show-footer { _footer(metadata) } else { none },
     header-ascent: 24pt,
     footer-descent: 12pt,
@@ -465,7 +465,7 @@
 
   /* Conditionally insert the title page. */
   if show-title-page {
-    _title-page(metadata, logotype, palette)
+    _title-page(metadata, logotype.title-page, palette)
     counter(page).update(1)
   } else {
     _title-line(metadata, palette)
@@ -584,8 +584,17 @@
      variable directly). */
   update-metadata(..metadata)
 
+  /* Normalize the logotype variable. We allow a single image object or a dict
+     with at least the `default` key. Other keys are derived from that. */
+  if type(logotype) != dictionary {
+    logotype = (default: logotype)
+  } else if "default" not in logotype.keys() {
+    panic("A 'default' logotype must be specified.")
+  }
+  logotype = (title-page: logotype.default, html: logotype.default) + logotype
+
   context if target() == "html" {
-    _document-html(metadata, logotype, html-footer, canonical-url, font, monofont, mathfont,
+    _document-html(metadata, logotype.html, html-footer, canonical-url, font, monofont, mathfont,
                    palette-overrides, body)
   } else {
     _document-pdf(metadata, logotype, backmatter, show-title-page, show-outline, show-footer,
